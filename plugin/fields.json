@@ -1,0 +1,12 @@
+[
+  {
+    "name": "capture_type",
+    "type": "string",
+    "label": {
+      "en": "Capture type",
+      "zh-CN": "采集类型",
+      "ja": "撮影タイプ",
+      "es": "Tipo de captura"
+    }
+  }
+]

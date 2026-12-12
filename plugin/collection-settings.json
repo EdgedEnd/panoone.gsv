@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GSV discovery settings",
+  "description": "Settings of a GSV region discovery. Settings left out take the defaults below. Area jobs (/v1/area) send their own request instead. The service's /version describes GSV collection from this declaration.",
+  "type": "object",
+  "properties": {
+    "collectionMode": {
+      "enum": [
+        "tile",
+        "sample"
+      ],
+      "default": "tile",
+      "description": "tile reads coverage tiles (current imagery only); sample sends metadata requests around sample points."
+    },
+    "collectionPlannerVersion": {
+      "enum": [
+        "gsv-collection-units-v1",
+        "gsv-collection-units-v2"
+      ],
+      "default": "gsv-collection-units-v2"
+    },
+    "samplingIntervalMeters": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 5000,
+      "default": 50
+    },
+    "radiusMultiplier": {
+      "enum": [
+        0.5,
+        1,
+        2
+      ],
+      "default": 1,
+      "description": "A sample's search radius as a multiple of the sampling interval."
+    },
+    "searchRadiusMeters": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "includeHistory": {
+      "type": "boolean"
+    },
+    "includeAdjacent": {
+      "type": "boolean"
+    },
+    "outdoorOnly": {
+      "type": "boolean",
+      "default": true
+    },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 32
+    },
+    "filters": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "x-panoone-collection": {
+    "requestIntervalMs": 150,
+    "requestIntervalScope": "process-route",
+    "resultBoundaryPolicy": "query-unit"
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "planVersion": 1,
+  "asset": {
+    "kind": "image/equirect"
+  },
+  "stages": [
+    {
+      "id": "meta",
+      "concurrency": {
+        "scope": "executor",
+        "limit": "kernel.metadataConcurrency"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://www.google.com/maps/photometa/v1?authuser=0&hl=en&gl=us&pb=!1m4!1smaps_sv.tactile!11m2!2m1!1b1!2m2!1sen!2sus!3m3!1m2!1e2!2s{record.id}!4m57!1e1!1e2!1e3!1e4!1e5!1e6!1e8!1e12!2m1!1e1!4m1!1i48!5m1!1e1!5m1!1e2!6m1!1e1!6m1!1e2!9m36!1m3!1e2!2b1!3e2!1m3!1e2!2b0!3e3!1m3!1e3!2b1!3e2!1m3!1e3!2b0!3e3!1m3!1e8!2b0!3e3!1m3!1e1!2b0!3e3!1m3!1e4!2b0!3e3!1m3!1e10!2b1!3e2!1m3!1e10!2b0!3e3",
+        "headerChoices": {
+          "User-Agent": [
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/133.0 Safari/537.36",
+            "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0"
+          ]
+        },
+        "headers": {
+          "Accept": "*/*",
+          "Accept-Language": "en-US,en;q=0.9"
+        }
+      },
+      "response": {
+        "format": "json",
+        "minBytes": {
+          "value": 100,
+          "failure": "no_streetview"
+        },
+        "skipBytes": 5
+      },
+      "select": {
+        "var": "level",
+        "from": "/1/0/2/3/0",
+        "item": {
+          "zoom": "$index",
+          "width": "/0/1",
+          "height": "/0/0"
+        },
+        "filter": "width > 0 && height > 0",
+        "orderBy": [
+          "width * height",
+          "zoom"
+        ],
+        "pick": [
+          {
+            "when": "coalesce(settings.sourceSizeMode, 'manual') == 'manual'",
+            "index": "coalesce(settings.zoom, 3)",
+            "missing": {
+              "fail": "no_metadata"
+            }
+          },
+          {
+            "when": "settings.resizeWidth > 0 && settings.resizeHeight > 0",
+            "first": "width >= settings.resizeWidth && height >= settings.resizeHeight"
+          }
+        ],
+        "else": "last",
+        "empty": {
+          "fail": "no_metadata"
+        }
+      },
+      "extract": {
+        "lat": {
+          "pointer": "/1/0/5/0/1/0/2",
+          "type": "number",
+          "failure": "no_metadata"
+        },
+        "lon": {
+          "pointer": "/1/0/5/0/1/0/3",
+          "type": "number",
+          "failure": "no_metadata"
+        },
+        "rawHeading": {
+          "pointer": "/1/0/5/0/1/2/0",
+          "type": "number",
+          "failure": "no_metadata"
+        },
+        "rawYear": {
+          "pointer": "/1/0/6/7/0",
+          "type": "integer",
+          "optional": true
+        },
+        "rawMonth": {
+          "pointer": "/1/0/6/7/1",
+          "type": "integer",
+          "optional": true
+        },
+        "depthPayload": {
+          "pointer": "/1/0/5/0/5/1/2",
+          "type": "string",
+          "optional": true
+        }
+      },
+      "derive": {
+        "zoom": "level.zoom",
+        "width": "level.width",
+        "height": "level.height",
+        "heading": "round(mod(180 - rawHeading, 360))",
+        "year": "if(rawYear == null || rawMonth == null, 2000, rawYear)",
+        "month": "if(rawYear == null || rawMonth == null, 0, rawMonth)"
+      },
+      "failures": [
+        {
+          "when": "status 4xx except 408, 429",
+          "code": "no_streetview",
+          "category": "not_found",
+          "retryable": false
+        },
+        {
+          "when": "status 5xx",
+          "code": "failed",
+          "category": "network",
+          "retryable": true
+        },
+        {
+          "when": "status 408",
+          "code": "failed",
+          "category": "timeout",
+          "retryable": true
+        },
+        {
+          "when": "status 429",
+          "code": "failed",
+          "category": "rate_limited",
+          "retryable": true
+        },
+        {
+          "when": "parse",
+          "code": "no_metadata",
+          "category": "invalid_data",
+          "retryable": false
+        }
+      ],
+      "retries": {
+        "attempts": "settings.metadataRetries",
+        "backoffMs": 500,
+        "exhausted": {
+          "fail": "failed",
+          "message": "metadata request failed: {error}"
+        }
+      }
+    }
+  ],
+  "fetch": {
+    "strategy": "tiles",
+    "urlTemplate": "https://streetviewpixels-pa.googleapis.com/v1/tile?cb_client=maps_sv.tactile&panoid={record.id}&zoom={var.zoom}&x={x}&y={y}",
+    "tileWidth": 512,
+    "tileHeight": 512,
+    "cols": "ceil(var.width / 512)",
+    "rows": "ceil(var.height / 512)",
+    "crop": {
+      "width": "var.width",
+      "height": "var.height"
+    },
+    "missingTile": "fail",
+    "retries": {
+      "attempts": "settings.tileRetries",
+      "backoffMs": 400,
+      "retryOn": [
+        "5xx",
+        "408",
+        "429",
+        "network"
+      ],
+      "retryDecodeErrors": true,
+      "failures": [
+        {
+          "when": "status 4xx except 408, 429",
+          "fail": "failed",
+          "message": "tile x={x} y={y} failed: HTTP {http.status} {http.reason}"
+        }
+      ],
+      "exhausted": {
+        "fail": "failed",
+        "message": "tile x={x} y={y} failed: {error}"
+      }
+    }
+  },
+  "postprocess": [
+    {
+      "op": "resize",
+      "mode": "panorama",
+      "width": "settings.resizeWidth",
+      "height": "settings.resizeHeight"
+    },
+    {
+      "op": "encode",
+      "format": "jpeg",
+      "quality": "coalesce(settings.jpegQuality, 80)"
+    },
+    {
+      "op": "embed",
+      "profile": "gpano-exif",
+      "sourceId": "{record.id}",
+      "creator": "Google",
+      "imageNumber": 0,
+      "options": "settings.panoramaMetadata"
+    }
+  ],
+  "output": {
+    "template": "settings.namingTemplate",
+    "vars": {
+      "lat": "var.lat",
+      "lon": "var.lon",
+      "year": "var.year",
+      "month": "var.month",
+      "heading": "var.heading",
+      "zoom": "var.zoom"
+    }
+  },
+  "manifest": {
+    "failure": {
+      "zoom": "coalesce(var.zoom, settings.zoom, 3)"
+    }
+  },
+  "existing": {
+    "rendered": {
+      "sizeCheck": "coalesce(settings.sourceSizeMode, 'manual') != 'auto' || if(settings.resizeWidth > 0 && settings.resizeHeight > 0, file.width == settings.resizeWidth && file.height == settings.resizeHeight, file.width == var.width && file.height == var.height)"
+    }
+  }
+}

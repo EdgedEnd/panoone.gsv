@@ -1,0 +1,112 @@
+{
+  "manifestVersion": 1,
+  "version": "0.1.0",
+  "publisher": "panoone",
+  "license": "LicenseRef-PanoOne",
+  "engines": {
+    "panoone": ">=0.7.0-0 <2.0.0",
+    "pluginApi": "~0.1.0"
+  },
+  "platforms": [
+    "any"
+  ],
+  "id": "panoone.gsv",
+  "displayName": {
+    "en": "Google Street View",
+    "zh-CN": "Google Street View",
+    "ja": "Google ストリートビュー",
+    "es": "Google Street View"
+  },
+  "description": {
+    "en": "Panorama metadata from Google Street View.",
+    "zh-CN": "Google Street View 全景元信息。",
+    "ja": "Google ストリートビューのパノラマ情報。",
+    "es": "Metadatos de panoramas de Google Street View."
+  },
+  "runtime": {
+    "type": "node",
+    "entry": "main.mjs"
+  },
+  "activation": [
+    "onSource:gsv"
+  ],
+  "permissions": {
+    "network": {
+      "mode": "gateway",
+      "hosts": [
+        "www.google.com",
+        "maps.google.com",
+        "maps.googleapis.com",
+        "streetviewpixels-pa.googleapis.com"
+      ]
+    },
+    "filesystem": "scoped"
+  },
+  "contributes": {
+    "sources": [
+      {
+        "namespace": "gsv",
+        "legacyProvider": "google",
+        "capabilities": {
+          "discover": {
+            "region": [
+              "Polygon",
+              "MultiPolygon"
+            ],
+            "resume": "checkpoint"
+          },
+          "estimate": true,
+          "ids": {
+            "lookup": false
+          },
+          "geometry": {
+            "type": "point",
+            "required": true
+          },
+          "assets": [
+            "image",
+            "depth/gsv"
+          ],
+          "acquire": {
+            "idsWithoutLookup": true,
+            "strategies": [
+              "tiles",
+              "multi"
+            ]
+          }
+        },
+        "fields": "fields.json",
+        "settings": "collection-settings.json",
+        "politeness": {
+          "maxConcurrency": 32
+        }
+      }
+    ]
+  },
+  "files": {
+    "collection-settings.json": "5972d3a05a11514b9e36fd669badd17268b4260b018555c06d114efdabe3c0f9",
+    "collector/collection-options.mjs": "18551ffb302755b416ed4ab54015247221370332c3c95769292bd2c3ff03796f",
+    "collector/collection-plan.mjs": "ea42a2f1d200e4e9a7abe17e9a1314679dbcc7bb6aa0c58faede2b3249ff24b1",
+    "collector/collection-results.mjs": "b5613faa827a71953e429637cf04c4e1442916bf60c70d20c59e012a4ec58bf0",
+    "collector/collection-runner.mjs": "ed53379b6a2b771a00748bef42a4a43fdb2ee2aa2151c90d91b0934bf9d5471e",
+    "collector/coverage-qa.mjs": "89805f0d41aaa462fd70f36e27c74c367853655051ff502f5408029ed91c8414",
+    "collector/gap-classifier.mjs": "3101fc3c7d04b2856bca495afb1eae597959a477170cdf8309e58c85c048e165",
+    "collector/geo.mjs": "b7377b1ee7059ee2e6fddf491d9b5eccdaa243148827215f7aa08c32c8bcb3c3",
+    "collector/host.mjs": "07b03f5db3ad7800b65f7a5f698c14f7f44ffe60c0fbf594004b70a8a7e5daf6",
+    "collector/index.mjs": "fd2451d03af73f14b372bd6b2a095b9e5e395ffc052943d3636080faf222b02a",
+    "collector/metadata.mjs": "7661a558e57608dde2436c572a96be8a1e5eab69df9d3f3333fb65c49c176f0e",
+    "collector/policy.mjs": "c3c2bff52117407774747fafd40f96add6d07128ae4a39939febcb18c2a0d96e",
+    "collector/probe-plan-worker.mjs": "2abf550c63a401318dfa2d140324227592be7495c0b9a7f03017bbf34f374847",
+    "collector/probe-plan.mjs": "8531800769a33a82ad86996c29c7d9c72b9eed9d2c91ec24d0008597d85a8fb5",
+    "collector/probe-resources.mjs": "d4eb4eb24ab2780a570eb8b968e27635e5f9e42963983fa92bd835c6430c3d3d",
+    "collector/region.mjs": "06b679d935dd6bcf569e19c8e29ab5740d89982699c48a69ba275dc0ed817c8d",
+    "collector/request-diagnostics.mjs": "50fcf4e55f6cd1821200c049390254a17c36159a89c857f659193d0831021edb",
+    "collector/request.mjs": "f16a0b962a801013780e1cb448b7197abfc19c68ec99d94c6c054f6db32ca03c",
+    "collector/streetview.mjs": "e5b1eee0ce697f6b5d0166458288ec403e1ed935a4baecce6dae3f81193f2888",
+    "fields.json": "03776cccf50e986cecbbe535a5166b2eb5d178876d2f8a213586595e2fd0e361",
+    "image-plan.json": "a6f36fb718ad15ffd01250f2fdac422977a5bb79e06f87ce91c2e2f78627c687",
+    "main.mjs": "9453a6126fd1c3b6a13035bed3edeece8ef1fa9a70c9599e4144c86879586519",
+    "parse-ids.mjs": "d1d1fc58bd27baa3c21d3d0a9b75ec6eeec08e035f1bd85b3098f8733eedafe5",
+    "vendor/geo-libs.bundle.mjs": "c336d8b252eb47155fdd5c30b371c58e38d82db6a48372b0dcd2a0351678c3c8"
+  }
+}
