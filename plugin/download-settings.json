@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Google Street View download settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "zoom": {
+      "title": "Panorama zoom level",
+      "description": "Tile zoom level for manual source size selection.",
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5],
+      "default": 3
+    }
+  }
+}

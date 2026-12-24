@@ -48,7 +48,7 @@
         "pick": [
           {
             "when": "coalesce(settings.sourceSizeMode, 'manual') == 'manual'",
-            "index": "coalesce(settings.zoom, 3)",
+            "index": "coalesce(settings.plugin.zoom, settings.zoom, 3)",
             "missing": {
               "fail": "no_metadata"
             }
@@ -214,7 +214,7 @@
   },
   "manifest": {
     "failure": {
-      "zoom": "coalesce(var.zoom, settings.zoom, 3)"
+      "zoom": "coalesce(var.zoom, settings.plugin.zoom, settings.zoom, 3)"
     }
   },
   "existing": {

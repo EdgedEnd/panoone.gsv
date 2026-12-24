@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "panoone",
   "license": "LicenseRef-PanoOne",
   "engines": {
@@ -77,6 +77,7 @@
         },
         "fields": "fields.json",
         "settings": "collection-settings.json",
+        "acquireSettings": "download-settings.json",
         "politeness": {
           "maxConcurrency": 32
         }
@@ -103,8 +104,9 @@
     "collector/request-diagnostics.mjs": "50fcf4e55f6cd1821200c049390254a17c36159a89c857f659193d0831021edb",
     "collector/request.mjs": "f16a0b962a801013780e1cb448b7197abfc19c68ec99d94c6c054f6db32ca03c",
     "collector/streetview.mjs": "e5b1eee0ce697f6b5d0166458288ec403e1ed935a4baecce6dae3f81193f2888",
+    "download-settings.json": "3173c27b4cd57db2e84ac4ec0175cf3a6da81664c26e61c56d8a609383fd3248",
     "fields.json": "03776cccf50e986cecbbe535a5166b2eb5d178876d2f8a213586595e2fd0e361",
-    "image-plan.json": "a6f36fb718ad15ffd01250f2fdac422977a5bb79e06f87ce91c2e2f78627c687",
+    "image-plan.json": "758b6209efac9e2ea7338158d0afce691c165c6e6437e2bfc144d547bbd0397c",
     "main.mjs": "9453a6126fd1c3b6a13035bed3edeece8ef1fa9a70c9599e4144c86879586519",
     "parse-ids.mjs": "d1d1fc58bd27baa3c21d3d0a9b75ec6eeec08e035f1bd85b3098f8733eedafe5",
     "vendor/geo-libs.bundle.mjs": "c336d8b252eb47155fdd5c30b371c58e38d82db6a48372b0dcd2a0351678c3c8"
